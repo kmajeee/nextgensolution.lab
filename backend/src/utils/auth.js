@@ -1,9 +1,11 @@
 import crypto from 'crypto';
+import { isDatabaseConnected } from '../config/db.js';
+import { AdminOtp } from '../models/AdminOtp.js';
 
 const fallbackSecret = crypto.randomBytes(32).toString('hex');
 
-// In-memory single-use OTP store (hashed, never plaintext)
-const otpStore = new Map();
+// Fallback in-memory OTP store for local dev when MongoDB isn't configured
+const memoryOtpStore = new Map();
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const OTP_COOLDOWN_MS = 30 * 1000; // 30 seconds between resends
 const MAX_OTP_ATTEMPTS = 5;
@@ -43,23 +45,52 @@ export function isAuthorizedAdminEmail(email) {
   };
 }
 
-export function issueAdminOtp(email) {
+export async function issueAdminOtp(email) {
   const normalized = String(email || '').trim().toLowerCase();
-  const existing = otpStore.get(normalized);
+  const now = Date.now();
 
-  if (existing && existing.lastSentAt && Date.now() - existing.lastSentAt < OTP_COOLDOWN_MS) {
-    const waitSeconds = Math.ceil((OTP_COOLDOWN_MS - (Date.now() - existing.lastSentAt)) / 1000);
+  if (isDatabaseConnected()) {
+    const existing = await AdminOtp.findOne({ email: normalized }).lean();
+    if (existing?.lastSentAt && now - new Date(existing.lastSentAt).getTime() < OTP_COOLDOWN_MS) {
+      const waitSeconds = Math.ceil(
+        (OTP_COOLDOWN_MS - (now - new Date(existing.lastSentAt).getTime())) / 1000
+      );
+      return { ok: false, reason: 'cooldown', waitSeconds };
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000));
+    await AdminOtp.findOneAndUpdate(
+      { email: normalized },
+      {
+        email: normalized,
+        hash: hashOtp(normalized, otp),
+        expiresAt: new Date(now + OTP_TTL_MS),
+        lastSentAt: new Date(now),
+        attempts: 0,
+      },
+      { upsert: true, new: true }
+    );
+    return {
+      ok: true,
+      otp,
+      expiresInMinutes: 5,
+      cooldownSeconds: OTP_COOLDOWN_MS / 1000,
+    };
+  }
+
+  const existing = memoryOtpStore.get(normalized);
+  if (existing && existing.lastSentAt && now - existing.lastSentAt < OTP_COOLDOWN_MS) {
+    const waitSeconds = Math.ceil((OTP_COOLDOWN_MS - (now - existing.lastSentAt)) / 1000);
     return { ok: false, reason: 'cooldown', waitSeconds };
   }
 
   const otp = String(crypto.randomInt(100000, 1000000));
-  const record = {
+  memoryOtpStore.set(normalized, {
     hash: hashOtp(normalized, otp),
-    expiresAt: Date.now() + OTP_TTL_MS,
-    lastSentAt: Date.now(),
+    expiresAt: now + OTP_TTL_MS,
+    lastSentAt: now,
     attempts: 0,
-  };
-  otpStore.set(normalized, record);
+  });
   return {
     ok: true,
     otp,
@@ -68,38 +99,72 @@ export function issueAdminOtp(email) {
   };
 }
 
-export function clearAdminOtp(email) {
-  otpStore.delete(String(email || '').trim().toLowerCase());
+export async function clearAdminOtp(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  if (isDatabaseConnected()) {
+    await AdminOtp.deleteOne({ email: normalized });
+    return;
+  }
+  memoryOtpStore.delete(normalized);
 }
 
-export function verifyAdminOtp(email, otp) {
+export async function verifyAdminOtp(email, otp) {
   const normalized = String(email || '').trim().toLowerCase();
   const authCheck = isAuthorizedAdminEmail(normalized);
   if (!authCheck.ok) {
     return { ok: false, message: 'Unauthorized admin email.' };
   }
 
-  const record = otpStore.get(normalized);
+  const candidateHash = hashOtp(normalized, String(otp || '').trim());
+
+  if (isDatabaseConnected()) {
+    const record = await AdminOtp.findOne({ email: normalized });
+    if (!record) {
+      return { ok: false, message: 'No active OTP found. Please request a new code.' };
+    }
+    if (Date.now() > new Date(record.expiresAt).getTime()) {
+      await AdminOtp.deleteOne({ email: normalized });
+      return { ok: false, message: 'OTP has expired. Please request a new code.' };
+    }
+    if (record.attempts >= MAX_OTP_ATTEMPTS) {
+      await AdminOtp.deleteOne({ email: normalized });
+      return { ok: false, message: 'Too many invalid attempts. Please request a new code.' };
+    }
+    if (!safeCompare(candidateHash, record.hash)) {
+      record.attempts += 1;
+      const remaining = MAX_OTP_ATTEMPTS - record.attempts;
+      if (remaining <= 0) {
+        await AdminOtp.deleteOne({ email: normalized });
+        return { ok: false, message: 'Too many invalid attempts. Please request a new code.' };
+      }
+      await record.save();
+      return {
+        ok: false,
+        message: `Invalid OTP code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`,
+      };
+    }
+
+    await AdminOtp.deleteOne({ email: normalized });
+    return { ok: true, email: authCheck.email };
+  }
+
+  const record = memoryOtpStore.get(normalized);
   if (!record) {
     return { ok: false, message: 'No active OTP found. Please request a new code.' };
   }
-
   if (Date.now() > record.expiresAt) {
-    otpStore.delete(normalized);
+    memoryOtpStore.delete(normalized);
     return { ok: false, message: 'OTP has expired. Please request a new code.' };
   }
-
   if (record.attempts >= MAX_OTP_ATTEMPTS) {
-    otpStore.delete(normalized);
+    memoryOtpStore.delete(normalized);
     return { ok: false, message: 'Too many invalid attempts. Please request a new code.' };
   }
-
-  const candidateHash = hashOtp(normalized, String(otp || '').trim());
   if (!safeCompare(candidateHash, record.hash)) {
     record.attempts += 1;
     const remaining = MAX_OTP_ATTEMPTS - record.attempts;
     if (remaining <= 0) {
-      otpStore.delete(normalized);
+      memoryOtpStore.delete(normalized);
       return { ok: false, message: 'Too many invalid attempts. Please request a new code.' };
     }
     return {
@@ -108,8 +173,7 @@ export function verifyAdminOtp(email, otp) {
     };
   }
 
-  // Single-use: clear immediately on success
-  otpStore.delete(normalized);
+  memoryOtpStore.delete(normalized);
   return { ok: true, email: authCheck.email };
 }
 

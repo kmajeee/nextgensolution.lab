@@ -97,7 +97,7 @@ router.post('/admin/request-otp', loginLimiter, async (req, res) => {
     });
   }
 
-  const issued = issueAdminOtp(check.email);
+  const issued = await issueAdminOtp(check.email);
   if (!issued.ok && issued.reason === 'cooldown') {
     return res.status(429).json({
       success: false,
@@ -108,7 +108,7 @@ router.post('/admin/request-otp', loginLimiter, async (req, res) => {
 
   const mailResult = await sendAdminOtpEmail(check.email, issued.otp, issued.expiresInMinutes);
   if (!mailResult.sent) {
-    clearAdminOtp(check.email);
+    await clearAdminOtp(check.email);
     return res.status(502).json({
       success: false,
       message:
@@ -125,7 +125,7 @@ router.post('/admin/request-otp', loginLimiter, async (req, res) => {
 });
 
 // Step 2: Verify 6-digit OTP and issue signed admin session token
-router.post('/admin/verify-otp', loginLimiter, (req, res) => {
+router.post('/admin/verify-otp', loginLimiter, async (req, res) => {
   const parsed = verifyOtpSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({
@@ -134,7 +134,7 @@ router.post('/admin/verify-otp', loginLimiter, (req, res) => {
     });
   }
 
-  const verification = verifyAdminOtp(parsed.data.email, parsed.data.otp);
+  const verification = await verifyAdminOtp(parsed.data.email, parsed.data.otp);
   if (!verification.ok) {
     return res.status(401).json({
       success: false,
