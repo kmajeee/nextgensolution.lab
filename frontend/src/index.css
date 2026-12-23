@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-stone: #dbdad7;
+  --bg-stone-soft: #e7e6e3;
+  --bg-stone-deep: #cccbc7;
+  --bg-obsidian: #222222;
+  --bg-obsidian-deep: #161616;
+  --bg-obsidian-elevated: #2c2c2b;
+  --ink-primary: #222222;
+  --ink-muted: #575652;
+  --ink-on-dark: #dbdad7;
+  --ink-on-dark-bright: #f4f3f0;
+  --ink-on-dark-muted: #a3a29e;
+  --border-light: rgba(34, 34, 34, 0.14);
+  --border-dark: rgba(219, 218, 215, 0.16);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-stone);
+    color: var(--ink-primary);
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--bg-stone);
+    color: var(--ink-primary);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  /* Accessible keyboard focus indicators */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* Subtle architectural grid overlays */
+.arch-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(34, 34, 34, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 34, 34, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.arch-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(219, 218, 215, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(219, 218, 215, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Tactile fine grain texture for international studio depth */
+.noise-overlay {
+  position: relative;
+}
+
+.noise-overlay::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Smooth glass surfaces matched to palette */
+.glass-stone {
+  background: rgba(219, 218, 215, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(34, 34, 34, 0.14);
+}
+
+.glass-obsidian {
+  background: rgba(34, 34, 34, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(219, 218, 215, 0.16);
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #dbdad7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222222;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3d3d3b;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee,
+  .animate-spin-slow,
+  .animate-spin-slow-reverse {
+    animation: none !important;
+  }
+}
+
+/* Lenis recommended CSS */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Hide custom cursor on touch/mobile */
+@media (hover: none), (pointer: coarse) {
+  .custom-cursor-layer {
+    display: none !important;
+  }
+}
