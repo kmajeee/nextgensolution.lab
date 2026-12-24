@@ -19,7 +19,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ activeDoc, onClose }) =>
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#222222]/85 p-4 backdrop-blur-xl"
           role="dialog"
           aria-modal="true"
           aria-labelledby="legal-modal-title"
@@ -30,50 +30,49 @@ export const LegalModal: React.FC<LegalModalProps> = ({ activeDoc, onClose }) =>
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent
-            className="relative max-h-[82vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-stone-brand/20 bg-obsidian p-7 text-stone-brand sm:p-10"
+            className="relative max-h-[82vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#1B1B1B] p-7 text-white shadow-cardLift sm:p-10"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close legal document"
-              className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-stone-brand/25 text-stone-brand transition-colors hover:bg-stone-brand hover:text-obsidian"
+              className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-[#DBDAD7] hover:text-[#DBDAD7]"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-stone-muted">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-[#DBDAD7]">
               NS Lab Legal
             </p>
             <h3
               id="legal-modal-title"
-              className="mt-2 font-display text-2xl font-bold uppercase tracking-tight text-stone-soft sm:text-3xl"
+              className="mt-2 font-display text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl"
             >
               {activeDoc === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}
             </h3>
 
             {activeDoc === 'privacy' ? (
-              <div className="mt-6 space-y-4 text-sm leading-relaxed text-stone-brand/80">
+              <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#A3A29E]">
                 <p>
-                  NS Lab collects contact details submitted through our enquiry form (name, email,
-                  phone number, optional organization, selected service, optional budget and project
-                  description) solely to respond to your project inquiry.
+                  NS Lab collects contact details submitted through our enquiry form solely to
+                  respond to your project inquiry.
                 </p>
                 <p>
-                  Submitted enquiries are validated on both client and server, protected by basic
-                  rate limiting and stored securely in MongoDB when configured. NS Lab does not sell
-                  or rent personal contact information to third parties.
+                  Submitted enquiries are validated on both client and server, protected by rate
+                  limiting and stored securely in MongoDB Atlas. NS Lab does not sell or rent
+                  personal contact information to third parties.
                 </p>
                 <p>
-                  For data deletion or correction requests, please contact the official NS Lab
-                  administrator email configured on this website.
+                  For data deletion or correction requests, please contact{' '}
+                  <span className="text-white">nextgensolution.lab@gmail.com</span>.
                 </p>
               </div>
             ) : (
-              <div className="mt-6 space-y-4 text-sm leading-relaxed text-stone-brand/80">
+              <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#A3A29E]">
                 <p>
                   All project concepts, prototypes and academic showcases displayed on this website
-                  are presented accurately for informational purposes. Project timelines, scope and
-                  deliverables are confirmed individually through written agreement.
+                  are presented accurately for informational purposes. Scope and deliverables are
+                  confirmed individually through written agreement.
                 </p>
                 <p>
                   Academic project development services are delivered as structured technical
@@ -90,7 +89,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ activeDoc, onClose }) =>
             <button
               type="button"
               onClick={onClose}
-              className="mt-8 rounded-full bg-stone-brand px-6 py-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-obsidian transition-colors hover:bg-stone-soft"
+              className="mt-8 rounded-full bg-[#DBDAD7] px-6 py-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#222222] hover:bg-[#F2F1EE]"
             >
               Close
             </button>

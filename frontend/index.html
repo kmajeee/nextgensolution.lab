@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NS Lab — Innovation Has No Limits | Technology & Digital Studio</title>
+    <title>NS Lab — Innovation Has No Limits | Creative Technology Studio</title>
     <meta
       name="description"
       content="NS Lab transforms ambitious ideas into intelligent software, mobile applications, AI & business analytics, digital marketing, creative content, college management systems, and academic projects across all years."
@@ -33,15 +33,20 @@
     />
     <meta name="twitter:image" content="/assets/og-image.png" />
 
-    <!-- Typography -->
+    <!-- Typography: optimized weight subset + preload for fast swap & zero CLS -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-stone-brand text-obsidian antialiased selection:bg-obsidian selection:text-stone-brand">
+  <body class="bg-[#222222] text-[#DBDAD7] antialiased selection:bg-[#DBDAD7] selection:text-[#222222]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

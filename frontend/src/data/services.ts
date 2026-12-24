@@ -11,10 +11,13 @@ export interface ServiceItem {
   number: string;
   title: string;
   shortTitle: string;
+  categoryTag: string;
   summary: string;
   detailedIntro: string;
   icon: ServiceIconKey;
   inquiryService: string;
+  image: string;
+  aspectClass: string;
   deliverables: string[];
   academicTracks?: {
     label: string;
@@ -29,11 +32,14 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: '01',
     title: 'Software Development',
     shortTitle: 'Software',
+    categoryTag: 'Engineering',
     summary: 'Building scalable, secure and modern digital platforms tailored to real operational goals.',
     detailedIntro:
       'From high-impact business websites to full-stack web applications, e-commerce engines and custom internal dashboards, we architect maintainable software built to grow alongside your organization.',
     icon: 'code',
     inquiryService: 'Website Development',
+    image: '/assets/service-software.jpg?v=2',
+    aspectClass: 'md:aspect-[3/4]',
     deliverables: [
       'Business websites',
       'Custom web applications',
@@ -50,11 +56,14 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: '02',
     title: 'Mobile Application Development',
     shortTitle: 'Mobile Apps',
+    categoryTag: 'Android & iOS',
     summary: 'Creating powerful, responsive mobile experiences for Android and iOS users.',
     detailedIntro:
       'We craft cross-platform mobile products focused on fluid usability, reliable authentication, real-time cloud synchronization and clean architecture that performs smoothly across devices.',
     icon: 'smartphone',
     inquiryService: 'Mobile Application Development',
+    image: '/assets/service-mobile.jpg?v=2',
+    aspectClass: 'md:aspect-[16/10]',
     deliverables: [
       'Flutter applications',
       'Cross-platform development',
@@ -71,11 +80,14 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: '03',
     title: 'AI & Business Data Analytics',
     shortTitle: 'AI & Analytics',
+    categoryTag: 'Intelligence',
     summary: 'Turning business data into actionable intelligence and smarter decisions.',
     detailedIntro:
       'We help organizations unlock clarity from raw datasets through structured dashboards, predictive modeling, intelligent automation and reporting pipelines built around real decision-making.',
     icon: 'barChart',
     inquiryService: 'AI & Data Analytics',
+    image: '/assets/service-ai.jpg?v=2',
+    aspectClass: 'md:aspect-square',
     deliverables: [
       'Business analytics',
       'Data visualization',
@@ -92,11 +104,14 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: '04',
     title: 'Digital Marketing & Social Media Management',
     shortTitle: 'Digital Marketing',
+    categoryTag: 'Growth',
     summary: 'Helping businesses increase their digital presence and reach the right audience.',
     detailedIntro:
       'Visibility demands consistency and strategic positioning. We plan and manage social channels, search visibility, digital campaigns and audience engagement systems designed for measurable brand reach.',
     icon: 'megaphone',
     inquiryService: 'Digital Marketing',
+    image: '/assets/service-marketing.jpg?v=2',
+    aspectClass: 'md:aspect-square',
     deliverables: [
       'Social media management',
       'Instagram and Facebook management',
@@ -114,11 +129,14 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: '05',
     title: 'Creative & Content Studio',
     shortTitle: 'Content Studio',
+    categoryTag: 'Creative Direction',
     summary: 'Creating meaningful digital content that builds brands and connects with audiences.',
     detailedIntro:
       'Every touchpoint shapes how people perceive your brand. Our creative workflow blends editorial visual design, motion, short-form video and cohesive identity systems built for modern channels.',
     icon: 'palette',
     inquiryService: 'Content Creation',
+    image: '/assets/service-content.jpg?v=2',
+    aspectClass: 'md:aspect-[3/4]',
     deliverables: [
       'Social media creatives',
       'Promotional videos',
@@ -135,12 +153,15 @@ export const SERVICES_DATA: ServiceItem[] = [
     number: '06',
     title: 'Education Technology & College Solutions',
     shortTitle: 'EdTech & Academic',
+    categoryTag: 'Institutions & Students',
     summary:
       'Comprehensive institutional software for colleges alongside structured academic software project development across all years.',
     detailedIntro:
       'We build centralized campus management platforms for educational institutions and provide structured software engineering mentorship and development support for college students from first year through final-year major projects.',
     icon: 'graduationCap',
     inquiryService: 'College Management Software',
+    image: '/assets/service-edtech.jpg?v=2',
+    aspectClass: 'md:aspect-[16/10]',
     deliverables: [
       'College management systems',
       'Student portals',

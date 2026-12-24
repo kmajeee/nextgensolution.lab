@@ -65,7 +65,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   const [checkingSession, setCheckingSession] = useState(false);
 
   // Passwordless Email OTP Login state
-  const [email, setEmail] = useState('nextgensolution.lab@gmail.com');
+  const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [otpStep, setOtpStep] = useState<'email' | 'verify'>('email');
   const [otpInfo, setOtpInfo] = useState('');
@@ -247,6 +247,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     sessionStorage.removeItem(TOKEN_STORAGE_KEY);
     setToken('');
     setAdminEmail('');
+    setEmail('');
     setOtp('');
     setOtpStep('email');
     setOtpInfo('');
@@ -503,24 +504,24 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent
-            className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-stone-brand/20 bg-obsidian text-stone-brand shadow-darkGlow"
+            className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/10 bg-[#1B1B1B] text-white shadow-cardLift"
           >
             {/* Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-brand/15 bg-obsidian/95 px-6 py-5 backdrop-blur-md sm:px-8">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#1B1B1B]/95 px-6 py-5 backdrop-blur-md sm:px-8">
               <div className="flex items-center gap-3.5">
                 <img
-                  src="/assets/nslab-mark-light.png"
+                  src="/assets/nslab-mark-white.png"
                   alt="NS' Lab"
                   className="h-8 w-auto object-contain"
                 />
                 <div>
                   <h3
                     id="admin-modal-title"
-                    className="font-display text-lg font-bold uppercase tracking-tight text-stone-soft"
+                    className="font-display text-lg font-bold uppercase tracking-tight text-white"
                   >
                     NS Lab Admin Panel
                   </h3>
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-stone-muted">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-[#A3A29E]">
                     {isAuthenticated ? 'Add, Edit & Remove Projects' : 'Restricted Access'}
                   </p>
                 </div>
@@ -531,7 +532,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-stone-brand/25 px-3.5 py-2 text-xs font-medium text-stone-brand transition-colors hover:bg-stone-brand hover:text-obsidian"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#DBDAD7] hover:text-[#222222]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Sign Out</span>
@@ -541,7 +542,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close admin panel"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-brand/25 text-stone-brand transition-colors hover:bg-stone-brand hover:text-obsidian"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white transition-colors hover:bg-[#DBDAD7] hover:text-[#222222]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -551,7 +552,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             {/* Body */}
             <div className="p-6 sm:p-8">
               {checkingSession ? (
-                <div className="flex flex-col items-center justify-center py-16 text-stone-muted">
+                <div className="flex flex-col items-center justify-center py-16 text-[#A3A29E]">
                   <Loader2 className="h-6 w-6 animate-spin" />
                   <p className="mt-3 text-xs uppercase tracking-[0.2em]">Verifying session...</p>
                 </div>
@@ -559,17 +560,17 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 /* PASSWORDLESS EMAIL OTP LOGIN VIEW */
                 <div className="mx-auto max-w-md space-y-6 py-6">
                   <div className="flex flex-col items-center text-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-stone-brand/20 bg-obsidian-elevated">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#292928]">
                       {otpStep === 'email' ? (
-                        <Lock className="h-5 w-5 text-stone-brand" />
+                        <Lock className="h-5 w-5 text-white" />
                       ) : (
-                        <KeyRound className="h-5 w-5 text-stone-brand" />
+                        <KeyRound className="h-5 w-5 text-white" />
                       )}
                     </div>
-                    <h4 className="mt-4 font-display text-2xl font-bold uppercase tracking-tight text-stone-soft">
+                    <h4 className="mt-4 font-display text-2xl font-bold uppercase tracking-tight text-white">
                       {otpStep === 'email' ? 'Admin Email Sign In' : 'Enter Verification Code'}
                     </h4>
-                    <p className="mt-1.5 text-sm text-stone-brand/70">
+                    <p className="mt-1.5 text-sm text-[#A3A29E]">
                       {otpStep === 'email'
                         ? 'We will email a 6-digit one-time OTP to verify your admin access.'
                         : 'Check your Gmail inbox (and spam folder) for the 6-digit OTP code.'}
@@ -581,20 +582,20 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       <div>
                         <label
                           htmlFor="admin-email"
-                          className="block font-display text-xs font-semibold uppercase tracking-[0.18em] text-stone-brand"
+                          className="block font-display text-xs font-semibold uppercase tracking-[0.18em] text-white"
                         >
                           Authorized Admin Email
                         </label>
                         <div className="relative mt-2">
-                          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-muted" />
+                          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A3A29E]" />
                           <input
                             id="admin-email"
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="nextgensolution.lab@gmail.com"
-                            className="w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep py-3 pl-10 pr-4 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                            placeholder="you@example.com"
+                            className="w-full rounded-xl border border-white/10 bg-[#222222] py-3 pl-10 pr-4 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                           />
                         </div>
                       </div>
@@ -602,9 +603,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       {loginError && (
                         <div
                           role="alert"
-                          className="flex items-start gap-2.5 rounded-xl border border-stone-brand/40 bg-obsidian-elevated p-3.5 text-xs text-stone-soft"
+                          className="flex items-start gap-2.5 rounded-xl border border-[#DBDAD7]/45 bg-[#292928] p-3.5 text-xs text-white"
                         >
-                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-stone-brand" />
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-white" />
                           <span>{loginError}</span>
                         </div>
                       )}
@@ -612,7 +613,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       <button
                         type="submit"
                         disabled={loginBusy}
-                        className="flex w-full items-center justify-center gap-2 rounded-full bg-stone-brand py-3.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-obsidian transition-colors hover:bg-stone-soft disabled:opacity-60"
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#DBDAD7] py-3.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#222222] hover:bg-[#F2F1EE] transition-colors hover:opacity-90 disabled:opacity-60"
                       >
                         {loginBusy ? (
                           <>
@@ -630,8 +631,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   ) : (
                     <form onSubmit={handleVerifyOtp} className="space-y-5" autoComplete="off">
                       {otpInfo && (
-                        <div className="flex items-start gap-2.5 rounded-xl border border-stone-brand/25 bg-obsidian-deep p-3.5 text-xs text-stone-brand">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-stone-soft" />
+                        <div className="flex items-start gap-2.5 rounded-xl border border-white/15 bg-[#222222] p-3.5 text-xs text-white">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-white" />
                           <span>{otpInfo}</span>
                         </div>
                       )}
@@ -639,7 +640,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       <div>
                         <label
                           htmlFor="admin-otp"
-                          className="block font-display text-xs font-semibold uppercase tracking-[0.18em] text-stone-brand"
+                          className="block font-display text-xs font-semibold uppercase tracking-[0.18em] text-white"
                         >
                           6-Digit OTP Code
                         </label>
@@ -655,9 +656,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           value={otp}
                           onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                           placeholder="000000"
-                          className="mt-2 w-full rounded-xl border border-stone-brand/25 bg-obsidian-deep px-4 py-4 text-center font-display text-3xl font-bold tracking-[0.45em] text-stone-soft placeholder:text-stone-muted/40 focus:border-stone-brand focus:outline-none"
+                          className="mt-2 w-full rounded-xl border border-white/15 bg-[#222222] px-4 py-4 text-center font-display text-3xl font-bold tracking-[0.45em] text-white placeholder:text-[#71717A]/60 focus:border-[#DBDAD7] focus:outline-none"
                         />
-                        <p className="mt-2 text-center text-[11px] text-stone-muted">
+                        <p className="mt-2 text-center text-[11px] text-[#A3A29E]">
                           Expires in 5 minutes · Single-use code
                         </p>
                       </div>
@@ -665,9 +666,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       {loginError && (
                         <div
                           role="alert"
-                          className="flex items-start gap-2.5 rounded-xl border border-stone-brand/40 bg-obsidian-elevated p-3.5 text-xs text-stone-soft"
+                          className="flex items-start gap-2.5 rounded-xl border border-[#DBDAD7]/45 bg-[#292928] p-3.5 text-xs text-white"
                         >
-                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-stone-brand" />
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-white" />
                           <span>{loginError}</span>
                         </div>
                       )}
@@ -675,7 +676,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       <button
                         type="submit"
                         disabled={loginBusy || otp.length !== 6}
-                        className="flex w-full items-center justify-center gap-2 rounded-full bg-stone-brand py-3.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-obsidian transition-colors hover:bg-stone-soft disabled:opacity-60"
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#DBDAD7] py-3.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#222222] hover:bg-[#F2F1EE] transition-colors hover:opacity-90 disabled:opacity-60"
                       >
                         {loginBusy ? (
                           <>
@@ -696,7 +697,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             setOtpInfo('');
                             setLoginError('');
                           }}
-                          className="text-stone-muted underline hover:text-stone-brand"
+                          className="text-[#A3A29E] underline hover:text-white"
                         >
                           Change Email
                         </button>
@@ -704,7 +705,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           type="button"
                           disabled={loginBusy || cooldown > 0}
                           onClick={() => handleRequestOtp()}
-                          className="font-medium text-stone-brand transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:text-stone-muted"
+                          className="font-medium text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:text-[#A3A29E]"
                         >
                           {cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend OTP'}
                         </button>
@@ -716,17 +717,17 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 /* DASHBOARD VIEW */
                 <div className="space-y-8">
                   {/* Status Strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-brand/15 bg-obsidian-deep px-5 py-3.5 text-xs">
-                    <div className="flex items-center gap-2 text-stone-brand/85">
-                      <span className="h-2 w-2 rounded-full bg-stone-brand" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#222222] px-5 py-3.5 text-xs">
+                    <div className="flex items-center gap-2 text-white/90">
+                      <span className="h-2 w-2 rounded-full bg-[#DBDAD7]" />
                       <span>Signed in as</span>
-                      <strong className="text-stone-soft">{adminEmail}</strong>
+                      <strong className="text-white">{adminEmail}</strong>
                     </div>
-                    <div className="flex items-center gap-2 text-stone-muted">
+                    <div className="flex items-center gap-2 text-[#A3A29E]">
                       <Database className="h-3.5 w-3.5" />
                       <span>
                         Storage:{' '}
-                        <strong className="text-stone-brand">
+                        <strong className="text-white">
                           {storageMode === 'mongodb' ? 'MongoDB Atlas' : 'Local Persistent Store'}
                         </strong>
                       </span>
@@ -739,8 +740,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       role="status"
                       className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-sm ${
                         banner.type === 'success'
-                          ? 'border-stone-brand/40 bg-stone-brand text-obsidian'
-                          : 'border-stone-brand/40 bg-obsidian-elevated text-stone-soft'
+                          ? 'border-[#DBDAD7]/45 bg-[#DBDAD7] text-[#222222]'
+                          : 'border-[#DBDAD7]/45 bg-[#292928] text-white'
                       }`}
                     >
                       <div className="flex items-start gap-2.5">
@@ -755,7 +756,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         <button
                           type="button"
                           onClick={onViewProjects}
-                          className="shrink-0 rounded-full bg-obsidian px-4 py-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand transition-colors hover:bg-obsidian-elevated"
+                          className="shrink-0 rounded-full bg-[#1B1B1B] px-4 py-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#292928]"
                         >
                           View on Website →
                         </button>
@@ -769,18 +770,18 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     onSubmit={handleSubmitProject}
                     className={`space-y-5 rounded-2xl border p-5 transition-colors sm:p-7 ${
                       editingId
-                        ? 'border-stone-brand/55 bg-obsidian-elevated/70'
-                        : 'border-stone-brand/15 bg-obsidian-elevated/45'
+                        ? 'border-[#DBDAD7]/60 bg-[#292928]'
+                        : 'border-white/10 bg-[#292928]/80'
                     }`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-brand/15 pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                       <div className="flex items-center gap-2">
                         {editingId ? (
-                          <Pencil className="h-4 w-4 text-stone-brand" />
+                          <Pencil className="h-4 w-4 text-white" />
                         ) : (
-                          <Plus className="h-4 w-4 text-stone-brand" />
+                          <Plus className="h-4 w-4 text-white" />
                         )}
-                        <h4 className="font-display text-sm font-bold uppercase tracking-[0.2em] text-stone-soft">
+                        <h4 className="font-display text-sm font-bold uppercase tracking-[0.2em] text-white">
                           {editingId ? `Editing: ${title || 'Project'}` : 'Add Future Project'}
                         </h4>
                       </div>
@@ -789,7 +790,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         <button
                           type="button"
                           onClick={resetProjectForm}
-                          className="rounded-full border border-stone-brand/25 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-stone-brand transition-colors hover:bg-stone-brand hover:text-obsidian"
+                          className="rounded-full border border-white/15 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#DBDAD7] hover:text-[#222222]"
                         >
                           Cancel Edit
                         </button>
@@ -798,7 +799,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                           Project Name *
                         </label>
                         <input
@@ -807,12 +808,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           value={title}
                           onChange={(e) => setTitle(e.target.value)}
                           placeholder="e.g. NovaPay"
-                          className="mt-1.5 w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                           Subtitle *
                         </label>
                         <input
@@ -821,14 +822,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           value={subtitle}
                           onChange={(e) => setSubtitle(e.target.value)}
                           placeholder="e.g. Smart Billing Web Platform"
-                          className="mt-1.5 w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                       <div>
-                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                           Category *
                         </label>
                         <select
@@ -836,7 +837,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           onChange={(e) =>
                             setCategory(e.target.value as Exclude<ProjectCategory, 'All'>)
                           }
-                          className="mt-1.5 w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft focus:border-stone-brand focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white focus:border-[#DBDAD7] focus:outline-none"
                         >
                           {EDITABLE_CATEGORIES.map((cat) => (
                             <option key={cat} value={cat}>
@@ -847,7 +848,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       </div>
 
                       <div>
-                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                           Project Type *
                         </label>
                         <select
@@ -855,7 +856,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           onChange={(e) =>
                             setClassification(e.target.value as ProjectClassification)
                           }
-                          className="mt-1.5 w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft focus:border-stone-brand focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white focus:border-[#DBDAD7] focus:outline-none"
                         >
                           {CLASSIFICATIONS.map((item) => (
                             <option key={item} value={item}>
@@ -866,7 +867,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       </div>
 
                       <div>
-                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                           Tag / Year
                         </label>
                         <input
@@ -874,13 +875,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           value={yearTag}
                           onChange={(e) => setYearTag(e.target.value)}
                           placeholder="2026 Build"
-                          className="mt-1.5 w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                      <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                         Description *
                       </label>
                       <textarea
@@ -890,13 +891,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Describe what the project solves, how it works, and its impact..."
-                        className="mt-1.5 w-full resize-y rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                        className="mt-1.5 w-full resize-y rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                           Tech Stack * (comma-separated)
                         </label>
                         <input
@@ -905,12 +906,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           value={stackInput}
                           onChange={(e) => setStackInput(e.target.value)}
                           placeholder="React, TypeScript, Node.js, MongoDB"
-                          className="mt-1.5 w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                           Live Link (optional)
                         </label>
                         <input
@@ -918,13 +919,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           value={projectUrl}
                           onChange={(e) => setProjectUrl(e.target.value)}
                           placeholder="https://example.com"
-                          className="mt-1.5 w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                      <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                         Key Highlights (optional, one per line)
                       </label>
                       <textarea
@@ -932,14 +933,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         value={highlightsInput}
                         onChange={(e) => setHighlightsInput(e.target.value)}
                         placeholder={'Real-time analytics dashboard\nMobile responsive interface'}
-                        className="mt-1.5 w-full resize-y rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                        className="mt-1.5 w-full resize-y rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                       />
                     </div>
 
                     {/* Preview Image Upload or URL */}
                     <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-12">
                       <div className="space-y-2 sm:col-span-8">
-                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-brand">
+                        <label className="block font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                           Preview Image (URL, path, or upload PNG/JPG/WebP, max 2 MB)
                         </label>
                         <input
@@ -950,7 +951,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             setImageName('');
                           }}
                           placeholder="https://... or /assets/... (leave blank for default cover)"
-                          className="w-full rounded-xl border border-stone-brand/20 bg-obsidian-deep px-3.5 py-2.5 text-sm text-stone-soft placeholder:text-stone-muted/70 focus:border-stone-brand focus:outline-none"
+                          className="w-full rounded-xl border border-white/10 bg-[#222222] px-3.5 py-2.5 text-sm text-white placeholder:text-[#71717A] focus:border-[#DBDAD7] focus:outline-none"
                         />
                         <div className="flex flex-wrap items-center gap-3">
                           <input
@@ -963,7 +964,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-stone-brand/30 px-3.5 py-1.5 text-xs font-medium text-stone-brand transition-colors hover:bg-stone-brand hover:text-obsidian"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#DBDAD7] hover:text-[#222222]"
                           >
                             <ImagePlus className="h-3.5 w-3.5" />
                             <span>{imageName || 'Upload Screenshot'}</span>
@@ -976,7 +977,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                                 setImageName('');
                                 if (fileInputRef.current) fileInputRef.current.value = '';
                               }}
-                              className="text-xs text-stone-muted underline hover:text-stone-brand"
+                              className="text-xs text-[#A3A29E] underline hover:text-white"
                             >
                               Clear image
                             </button>
@@ -985,7 +986,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       </div>
 
                       {imageValue && (
-                        <div className="overflow-hidden rounded-xl border border-stone-brand/20 bg-obsidian-deep sm:col-span-4">
+                        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#222222] sm:col-span-4">
                           <img
                             src={imageValue}
                             alt="Preview"
@@ -997,22 +998,22 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
                     <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
                       {banner && (
-                        <div className="mr-auto flex items-center gap-2 text-xs font-medium text-stone-soft">
+                        <div className="mr-auto flex items-center gap-2 text-xs font-medium text-white">
                           {banner.type === 'success' ? (
                             <>
-                              <CheckCircle2 className="h-3.5 w-3.5 text-stone-brand" />
+                              <CheckCircle2 className="h-3.5 w-3.5 text-white" />
                               <span>{banner.message}</span>
                               <button
                                 type="button"
                                 onClick={onViewProjects}
-                                className="ml-1 underline hover:text-stone-brand"
+                                className="ml-1 underline hover:text-white"
                               >
                                 View
                               </button>
                             </>
                           ) : (
                             <>
-                              <AlertCircle className="h-3.5 w-3.5 text-stone-brand" />
+                              <AlertCircle className="h-3.5 w-3.5 text-white" />
                               <span>{banner.message}</span>
                             </>
                           )}
@@ -1022,7 +1023,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         <button
                           type="button"
                           onClick={resetProjectForm}
-                          className="rounded-full border border-stone-brand/25 px-6 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.18em] text-stone-brand transition-colors hover:bg-stone-brand/10"
+                          className="rounded-full border border-white/15 px-6 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#DBDAD7]/10"
                         >
                           Cancel
                         </button>
@@ -1030,7 +1031,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center gap-2 rounded-full bg-stone-brand px-7 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-obsidian transition-colors hover:bg-stone-soft disabled:opacity-60"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#DBDAD7] px-7 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#222222] hover:bg-[#F2F1EE] transition-colors hover:opacity-90 disabled:opacity-60"
                       >
                         {submitting ? (
                           <>
@@ -1054,8 +1055,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
                   {/* Unified Manage All Already-Added Projects List */}
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-brand/15 pb-3">
-                      <h4 className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-stone-soft">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+                      <h4 className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-white">
                         All Projects on Website ({projects.length})
                       </h4>
 
@@ -1063,26 +1064,26 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setConfirmReset(true)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-stone-brand/20 px-3 py-1 text-[11px] font-medium text-stone-muted transition-colors hover:border-stone-brand/50 hover:text-stone-brand"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-[11px] font-medium text-[#A3A29E] transition-colors hover:border-[#DBDAD7]/55 hover:text-white"
                         >
                           <RotateCcw className="h-3 w-3" />
                           <span>Restore Defaults</span>
                         </button>
                       ) : (
                         <div className="flex items-center gap-2 text-[11px]">
-                          <span className="text-stone-brand">Reset to 8 defaults?</span>
+                          <span className="text-white">Reset to 8 defaults?</span>
                           <button
                             type="button"
                             disabled={resetting}
                             onClick={handleResetDefaults}
-                            className="rounded-full bg-stone-brand px-3 py-1 font-semibold text-obsidian hover:bg-stone-soft disabled:opacity-50"
+                            className="rounded-full bg-[#DBDAD7] px-3 py-1 font-semibold text-[#222222] hover:bg-[#F2F1EE] hover:opacity-90 disabled:opacity-50"
                           >
                             {resetting ? 'Restoring...' : 'Confirm'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmReset(false)}
-                            className="rounded-full border border-stone-brand/25 px-3 py-1 text-stone-brand"
+                            className="rounded-full border border-white/15 px-3 py-1 text-white"
                           >
                             Cancel
                           </button>
@@ -1091,7 +1092,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     </div>
 
                     {projects.length === 0 ? (
-                      <p className="mt-4 rounded-xl border border-dashed border-stone-brand/15 p-6 text-center text-xs text-stone-muted">
+                      <p className="mt-4 rounded-xl border border-dashed border-white/10 p-6 text-center text-xs text-[#A3A29E]">
                         All projects have been removed. Add a new project above or click{' '}
                         <strong>Restore Defaults</strong>.
                       </p>
@@ -1107,34 +1108,34 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                               key={project.id}
                               className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-colors sm:flex-row sm:items-center ${
                                 isBeingEdited
-                                  ? 'border-stone-brand/60 bg-obsidian-elevated'
-                                  : 'border-stone-brand/15 bg-obsidian-deep hover:border-stone-brand/35'
+                                  ? 'border-[#DBDAD7]/70 bg-[#292928]'
+                                  : 'border-white/10 bg-[#222222] hover:border-[#DBDAD7]/50'
                               }`}
                             >
                               <div className="flex min-w-0 items-center gap-3.5">
                                 <img
                                   src={project.image}
                                   alt={project.title}
-                                  className="h-14 w-20 shrink-0 rounded-xl object-cover bg-obsidian"
+                                  className="h-14 w-20 shrink-0 rounded-xl object-cover bg-[#1B1B1B]"
                                 />
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <p className="truncate font-display text-sm font-bold text-stone-soft">
+                                    <p className="truncate font-display text-sm font-bold text-white">
                                       {project.title}
                                     </p>
-                                    <span className="rounded-full border border-stone-brand/20 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone-muted">
+                                    <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#A3A29E]">
                                       {project.classification}
                                     </span>
                                     {isBeingEdited && (
-                                      <span className="rounded-full bg-stone-brand px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-obsidian">
+                                      <span className="rounded-full bg-[#DBDAD7] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#222222]">
                                         Editing
                                       </span>
                                     )}
                                   </div>
-                                  <p className="mt-0.5 truncate text-xs text-stone-brand/70">
+                                  <p className="mt-0.5 truncate text-xs text-[#A3A29E]">
                                     {project.subtitle}
                                   </p>
-                                  <p className="mt-0.5 truncate text-[11px] text-stone-muted">
+                                  <p className="mt-0.5 truncate text-[11px] text-[#A3A29E]">
                                     {project.category} · {(project.stack || []).slice(0, 4).join(', ')}
                                   </p>
                                 </div>
@@ -1144,12 +1145,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                               <div className="flex shrink-0 items-center justify-end gap-2">
                                 {isConfirmingDelete ? (
                                   <>
-                                    <span className="text-[11px] text-stone-brand">Remove?</span>
+                                    <span className="text-[11px] text-white">Remove?</span>
                                     <button
                                       type="button"
                                       disabled={isDeleting}
                                       onClick={() => handleDeleteProject(project.id, project.title)}
-                                      className="inline-flex items-center gap-1 rounded-full bg-stone-brand px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-obsidian transition-colors hover:bg-stone-soft disabled:opacity-50"
+                                      className="inline-flex items-center gap-1 rounded-full bg-[#DBDAD7] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#222222] hover:bg-[#F2F1EE] transition-colors hover:opacity-90 disabled:opacity-50"
                                     >
                                       {isDeleting ? (
                                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -1160,7 +1161,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteId(null)}
-                                      className="rounded-full border border-stone-brand/25 px-3 py-1.5 text-[11px] font-medium text-stone-brand hover:bg-stone-brand/10"
+                                      className="rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#DBDAD7]/10"
                                     >
                                       Cancel
                                     </button>
@@ -1170,7 +1171,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => startEditProject(project)}
-                                      className="inline-flex items-center gap-1.5 rounded-full border border-stone-brand/25 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-stone-brand transition-colors hover:bg-stone-brand hover:text-obsidian"
+                                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#DBDAD7] hover:text-[#222222]"
                                     >
                                       <Pencil className="h-3 w-3" />
                                       <span>Edit</span>
@@ -1178,7 +1179,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteId(project.id)}
-                                      className="inline-flex items-center gap-1.5 rounded-full border border-stone-brand/20 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-stone-muted transition-colors hover:border-stone-brand hover:bg-stone-brand hover:text-obsidian"
+                                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#A3A29E] transition-colors hover:border-[#DBDAD7] hover:bg-[#DBDAD7] hover:text-[#222222]"
                                     >
                                       <Trash2 className="h-3 w-3" />
                                       <span>Remove</span>

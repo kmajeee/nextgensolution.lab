@@ -15,20 +15,18 @@ export const CustomCursor: React.FC = () => {
 
   useEffect(() => {
     if (prefersReduced) return;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!finePointer) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     setEnabled(true);
 
     const onMove = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
-
       const target = e.target as HTMLElement | null;
-      const interactive = target?.closest('a, button, input, select, textarea, [data-cursor="hover"]');
-      setIsHovering(Boolean(interactive));
+      setIsHovering(
+        Boolean(target?.closest('a, button, input, select, textarea, [data-cursor="hover"]'))
+      );
     };
-
     const onDown = () => setIsPressed(true);
     const onUp = () => setIsPressed(false);
     const onLeave = () => {
@@ -52,7 +50,7 @@ export const CustomCursor: React.FC = () => {
   if (!enabled) return null;
 
   return (
-    <div className="custom-cursor-layer pointer-events-none fixed inset-0 z-[90] mix-blend-difference">
+    <div className="custom-cursor-layer pointer-events-none fixed inset-0 z-[90]">
       <motion.div
         style={{
           x: springX,
@@ -61,13 +59,14 @@ export const CustomCursor: React.FC = () => {
           translateY: '-50%',
         }}
         animate={{
-          width: isHovering ? 46 : 26,
-          height: isHovering ? 46 : 26,
+          width: isHovering ? 52 : 28,
+          height: isHovering ? 52 : 28,
           scale: isPressed ? 0.85 : 1,
-          borderColor: '#FFFFFF',
+          borderColor: isHovering ? 'rgba(219,218,215,0.35)' : 'rgba(219,218,215,0.3)',
+          backgroundColor: isHovering ? 'rgba(219,218,215,0.07)' : 'rgba(0,0,0,0)',
         }}
         transition={{ duration: 0.18, ease: 'easeOut' }}
-        className="fixed left-0 top-0 rounded-full border border-white/80"
+        className="fixed left-0 top-0 rounded-full border backdrop-blur-[1px]"
       />
       <motion.div
         style={{
@@ -76,11 +75,9 @@ export const CustomCursor: React.FC = () => {
           translateX: '-50%',
           translateY: '-50%',
         }}
-        animate={{
-          scale: isHovering ? 0 : 1,
-        }}
+        animate={{ scale: isHovering ? 0 : 1 }}
         transition={{ duration: 0.15 }}
-        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-white"
+        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-[#DBDAD7] shadow-[0_0_10px_#DBDAD7]"
       />
     </div>
   );

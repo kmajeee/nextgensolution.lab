@@ -6,15 +6,15 @@ export default {
       colors: {
         stone: {
           brand: '#DBDAD7',
-          soft: '#E7E6E3',
-          deep: '#CCCBC7',
+          soft: '#ECEBE8',
+          deep: '#C4C3BF',
           muted: '#A3A29E',
         },
         obsidian: {
           DEFAULT: '#222222',
           deep: '#161616',
-          elevated: '#2C2C2B',
-          muted: '#575652',
+          card: '#2A2A29',
+          elevated: '#31312F',
         },
       },
       fontFamily: {
@@ -22,22 +22,28 @@ export default {
         sans: ['"Inter"', 'system-ui', 'sans-serif'],
       },
       letterSpacing: {
-        editorial: '-0.035em',
-        widest2: '0.22em',
+        editorial: '-0.04em',
+        widest2: '0.24em',
       },
       boxShadow: {
-        editorial: '0 24px 60px -20px rgba(34, 34, 34, 0.22)',
-        darkGlow: '0 24px 70px -20px rgba(0, 0, 0, 0.55)',
+        indigoGlow: '0 24px 60px -20px rgba(0, 0, 0, 0.6)',
+        cyanGlow: '0 0 42px -14px rgba(219, 218, 215, 0.35)',
+        cardLift: '0 30px 70px -24px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(219, 218, 215, 0.22)',
       },
       animation: {
-        marquee: 'marquee 34s linear infinite',
-        'spin-slow': 'spin 28s linear infinite',
-        'spin-slow-reverse': 'spin 36s linear infinite reverse',
+        marquee: 'marquee 38s linear infinite',
+        'spin-slow': 'spin 30s linear infinite',
+        'spin-slow-reverse': 'spin 40s linear infinite reverse',
+        'pulse-glow': 'pulseGlow 6s ease-in-out infinite',
       },
       keyframes: {
         marquee: {
           '0%': { transform: 'translateX(0%)' },
           '100%': { transform: 'translateX(-50%)' },
+        },
+        pulseGlow: {
+          '0%, 100%': { opacity: '0.35', transform: 'scale(1)' },
+          '50%': { opacity: '0.62', transform: 'scale(1.05)' },
         },
       },
     },

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionConfig } from 'framer-motion';
 import { Preloader } from './components/Preloader';
 import { CustomCursor } from './components/CustomCursor';
@@ -8,6 +10,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { CapabilitiesMarquee } from './components/CapabilitiesMarquee';
 import { ServicesSection } from './components/ServicesSection';
+import { InnovationLabSection } from './components/InnovationLabSection';
 import { AboutSection } from './components/AboutSection';
 import { WhyChooseSection } from './components/WhyChooseSection';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -18,6 +21,8 @@ import { Footer } from './components/Footer';
 import { AdminPanelModal } from './components/AdminPanelModal';
 import { SITE_CONFIG } from './config/site';
 import { PROJECTS_DATA, type ProjectItem } from './data/projects';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const SECTION_IDS = ['home', 'services', 'about', 'projects', 'contact'];
 
@@ -59,25 +64,35 @@ export const App: React.FC = () => {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
     lenisRef.current = lenis;
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
+    // Single synchronized clock: Lenis feeds GSAP ScrollTrigger on every frame
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = window.requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
+      lenis.off('scroll', ScrollTrigger.update);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
+
+  // Keep ScrollTrigger measurements accurate after preloader finishes or projects change
+  useEffect(() => {
+    if (!preloaderDone) return;
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    return () => window.clearTimeout(id);
+  }, [preloaderDone, projects.length]);
 
   // Track active nav section with IntersectionObserver
   useEffect(() => {
@@ -147,10 +162,10 @@ export const App: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="noise-overlay min-h-screen bg-stone-brand text-obsidian">
+      <div className="noise-overlay min-h-screen overflow-x-clip bg-[#222222] text-white">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-obsidian focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-stone-brand"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[#DBDAD7] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#222222]"
         >
           Skip to main content
         </a>
@@ -164,6 +179,7 @@ export const App: React.FC = () => {
           <Hero onNavigate={handleNavigate} ready={preloaderDone} />
           <CapabilitiesMarquee />
           <ServicesSection onSelectServiceForContact={handleSelectServiceForContact} />
+          <InnovationLabSection />
           <AboutSection />
           <WhyChooseSection />
           <ProjectsSection

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -14,6 +15,8 @@ import {
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { BUDGET_OPTIONS, CONTACT_SERVICE_OPTIONS } from '../data/process';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const contactFormSchema = z.object({
   fullName: z
@@ -42,7 +45,6 @@ const contactFormSchema = z.object({
     .trim()
     .min(15, 'Please share a brief project description (at least 15 characters).')
     .max(3000, 'Description must be under 3000 characters.'),
-  // Honeypot spam trap — real users leave this empty
   website: z.string().max(0).optional(),
 });
 
@@ -64,6 +66,72 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   preselectedNote,
 }) => {
   const [feedback, setFeedback] = useState<SubmitFeedback>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !sectionRef.current) return;
+
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add('(min-width: 1024px)', () => {
+        gsap.fromTo(
+          '.contact-info-card',
+          { x: -32, y: 16 },
+          {
+            x: 0,
+            y: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 90%',
+              end: 'top 46%',
+              scrub: 0.45,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          '.contact-form-card',
+          { x: 32, y: 20 },
+          {
+            x: 0,
+            y: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 90%',
+              end: 'top 44%',
+              scrub: 0.45,
+            },
+          }
+        );
+      });
+
+      mm.add('(max-width: 1023px)', () => {
+        gsap.fromTo(
+          ['.contact-info-card', '.contact-form-card'],
+          { y: 24 },
+          {
+            y: 0,
+            stagger: 0.08,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 92%',
+              end: 'top 52%',
+              scrub: 0.45,
+            },
+          }
+        );
+      });
+    }, sectionRef);
+
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
+  }, []);
 
   const {
     register,
@@ -97,22 +165,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   }, [preselectedService, setValue]);
 
   useEffect(() => {
-    if (preselectedNote) {
-      setValue('description', preselectedNote);
-    }
+    if (preselectedNote) setValue('description', preselectedNote);
   }, [preselectedNote, setValue]);
 
   const onSubmit = async (values: ContactFormValues) => {
     setFeedback(null);
-    const endpoint = `${SITE_CONFIG.apiBaseUrl}/api/contact`;
-
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(`${SITE_CONFIG.apiBaseUrl}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),
       });
-
       const payload = (await response.json().catch(() => null)) as {
         success?: boolean;
         message?: string;
@@ -152,55 +215,49 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     } catch {
       setFeedback({
         type: 'error',
-        message:
-          'Could not connect to the NS Lab server. Ensure the backend service is running on port 5000.',
+        message: 'Could not connect to the NS Lab server right now. Please try again shortly.',
       });
     }
   };
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       aria-labelledby="contact-heading"
-      className="bg-stone-brand px-6 py-24 text-obsidian sm:px-10 md:px-14 lg:px-16 lg:py-32"
+      className="relative overflow-hidden bg-[#222222] px-4 py-14 text-[#DBDAD7] sm:px-10 sm:py-24 md:px-14 lg:px-16 lg:py-32"
     >
-      <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left: Obsidian Contact Info Card */}
-          <motion.div
-            initial={{ opacity: 0, x: -28 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, amount: 0.14 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col justify-between rounded-3xl bg-obsidian p-8 text-stone-brand shadow-darkGlow sm:p-10 lg:col-span-5"
-          >
+      <div className="relative z-10 mx-auto max-w-7xl">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left: Dark Info Card */}
+          <div className="contact-info-card flex flex-col justify-between rounded-2xl border border-[#DBDAD7]/15 bg-[#1B1B1B] p-6 will-change-transform sm:rounded-3xl sm:p-10 lg:col-span-5">
             <div>
-              <p className="font-display text-xs font-semibold uppercase tracking-[0.26em] text-stone-muted">
-                06 — Start A Conversation
+              <p className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A3A29E] sm:text-xs sm:tracking-[0.24em]">
+                Start A Conversation
               </p>
               <h2
                 id="contact-heading"
-                className="mt-4 font-display text-[clamp(2rem,4vw,3.3rem)] font-bold uppercase leading-[0.98] tracking-editorial text-stone-soft"
+                className="mt-4 font-display text-[clamp(1.95rem,4vw,3.3rem)] font-bold uppercase leading-[0.98] tracking-[-0.035em] text-[#F2F1EE] sm:leading-[0.96] sm:tracking-editorial"
               >
-                Let&apos;s Start Something Great.
+                Have An Idea?
+                <br />
+                <span className="text-[#DBDAD7]">Let&apos;s Build It.</span>
               </h2>
-              <p className="mt-5 text-sm leading-relaxed text-stone-brand/75">
+              <p className="mt-5 text-sm leading-relaxed text-[#A3A29E]">
                 Share your requirements for websites, mobile apps, AI &amp; analytics, digital
                 marketing, content production, college software or academic student projects.
               </p>
 
-              <div className="mt-10 space-y-5 border-t border-stone-brand/15 pt-8">
+              <div className="mt-10 space-y-5 border-t border-[#DBDAD7]/15 pt-8">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-brand/20 bg-obsidian-elevated">
-                    <Mail className="h-4 w-4 text-stone-brand" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DBDAD7]/20 bg-[#292928]">
+                    <Mail className="h-4 w-4 text-[#DBDAD7]" />
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-stone-muted">
-                      Email
-                    </p>
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-[#A3A29E]">Email</p>
                     <a
                       href={`mailto:${SITE_CONFIG.contact.email}`}
-                      className="mt-0.5 block text-sm font-medium text-stone-soft hover:underline"
+                      className="mt-0.5 block break-all text-sm font-medium text-[#F2F1EE] hover:underline"
                     >
                       {SITE_CONFIG.contact.email}
                     </a>
@@ -208,19 +265,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-brand/20 bg-obsidian-elevated">
-                    <Phone className="h-4 w-4 text-stone-brand" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DBDAD7]/20 bg-[#292928]">
+                    <Phone className="h-4 w-4 text-[#DBDAD7]" />
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-stone-muted">
-                      Phone
-                    </p>
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-[#A3A29E]">Phone</p>
                     <div className="mt-0.5 flex flex-col gap-0.5">
                       {SITE_CONFIG.contact.phones.map((num) => (
                         <a
                           key={num}
                           href={`tel:${num.replace(/\s+/g, '')}`}
-                          className="text-sm font-medium text-stone-soft hover:underline"
+                          className="text-sm font-medium text-[#F2F1EE] hover:underline"
                         >
                           {num}
                         </a>
@@ -230,14 +285,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-brand/20 bg-obsidian-elevated">
-                    <MapPin className="h-4 w-4 text-stone-brand" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DBDAD7]/20 bg-[#292928]">
+                    <MapPin className="h-4 w-4 text-[#DBDAD7]" />
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-stone-muted">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-[#A3A29E]">
                       Collaboration
                     </p>
-                    <p className="mt-0.5 text-sm font-medium text-stone-soft">
+                    <p className="mt-0.5 text-sm font-medium text-[#F2F1EE]">
                       {SITE_CONFIG.contact.location}
                     </p>
                   </div>
@@ -245,43 +300,27 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               </div>
             </div>
 
-            <div className="mt-12 rounded-2xl border border-stone-brand/15 bg-obsidian-elevated/60 p-5">
-              <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-stone-soft">
+            <div className="mt-10 rounded-2xl border border-[#DBDAD7]/15 bg-[#222222] p-5">
+              <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-[#F2F1EE]">
                 {SITE_CONFIG.officialSlogan}
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-stone-brand/70">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#A3A29E]">
                 {SITE_CONFIG.contact.responseNote}
               </p>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right: Validated Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 28 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, amount: 0.14 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-3xl border border-obsidian/15 bg-stone-soft p-7 shadow-editorial sm:p-10 lg:col-span-7"
-          >
-            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
-              {/* Honeypot hidden field */}
+          {/* Right: Warm Stone (#DBDAD7) Signature Split Form Card */}
+          <div className="contact-form-card rounded-2xl bg-[#DBDAD7] p-5 text-[#222222] shadow-[0_30px_70px_-24px_rgba(0,0,0,0.6)] will-change-transform sm:rounded-3xl sm:p-10 lg:col-span-7">
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 sm:space-y-6">
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="website">Website</label>
-                <input
-                  id="website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  {...register('website')}
-                />
+                <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
               </div>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="fullName"
-                    className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-obsidian"
-                  >
+                  <label htmlFor="fullName" className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#222222]">
                     Full Name *
                   </label>
                   <input
@@ -289,22 +328,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     type="text"
                     placeholder="Your name"
                     {...register('fullName')}
-                    className={`mt-2 w-full rounded-xl border bg-stone-brand/60 px-4 py-3 text-sm text-obsidian placeholder:text-obsidian-muted/65 transition-colors focus:bg-white/70 ${
-                      errors.fullName ? 'border-obsidian ring-1 ring-obsidian' : 'border-obsidian/20 focus:border-obsidian'
+                    className={`mt-2 w-full rounded-xl border bg-[#ECEBE8] px-4 py-3 text-sm text-[#222222] placeholder:text-[#575652]/70 transition-colors focus:border-[#222222] focus:bg-white focus:outline-none ${
+                      errors.fullName ? 'border-[#222222] ring-1 ring-[#222222]' : 'border-[#222222]/20'
                     }`}
                   />
                   {errors.fullName && (
-                    <p className="mt-1.5 text-xs font-medium text-obsidian">
-                      {errors.fullName.message}
-                    </p>
+                    <p className="mt-1.5 text-xs font-medium text-[#222222]">{errors.fullName.message}</p>
                   )}
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="email"
-                    className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-obsidian"
-                  >
+                  <label htmlFor="email" className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#222222]">
                     Email Address *
                   </label>
                   <input
@@ -312,24 +346,19 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     type="email"
                     placeholder="you@domain.com"
                     {...register('email')}
-                    className={`mt-2 w-full rounded-xl border bg-stone-brand/60 px-4 py-3 text-sm text-obsidian placeholder:text-obsidian-muted/65 transition-colors focus:bg-white/70 ${
-                      errors.email ? 'border-obsidian ring-1 ring-obsidian' : 'border-obsidian/20 focus:border-obsidian'
+                    className={`mt-2 w-full rounded-xl border bg-[#ECEBE8] px-4 py-3 text-sm text-[#222222] placeholder:text-[#575652]/70 transition-colors focus:border-[#222222] focus:bg-white focus:outline-none ${
+                      errors.email ? 'border-[#222222] ring-1 ring-[#222222]' : 'border-[#222222]/20'
                     }`}
                   />
                   {errors.email && (
-                    <p className="mt-1.5 text-xs font-medium text-obsidian">
-                      {errors.email.message}
-                    </p>
+                    <p className="mt-1.5 text-xs font-medium text-[#222222]">{errors.email.message}</p>
                   )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="phone"
-                    className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-obsidian"
-                  >
+                  <label htmlFor="phone" className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#222222]">
                     Phone Number *
                   </label>
                   <input
@@ -337,22 +366,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     type="tel"
                     placeholder="e.g. +91 6381586863"
                     {...register('phone')}
-                    className={`mt-2 w-full rounded-xl border bg-stone-brand/60 px-4 py-3 text-sm text-obsidian placeholder:text-obsidian-muted/65 transition-colors focus:bg-white/70 ${
-                      errors.phone ? 'border-obsidian ring-1 ring-obsidian' : 'border-obsidian/20 focus:border-obsidian'
+                    className={`mt-2 w-full rounded-xl border bg-[#ECEBE8] px-4 py-3 text-sm text-[#222222] placeholder:text-[#575652]/70 transition-colors focus:border-[#222222] focus:bg-white focus:outline-none ${
+                      errors.phone ? 'border-[#222222] ring-1 ring-[#222222]' : 'border-[#222222]/20'
                     }`}
                   />
                   {errors.phone && (
-                    <p className="mt-1.5 text-xs font-medium text-obsidian">
-                      {errors.phone.message}
-                    </p>
+                    <p className="mt-1.5 text-xs font-medium text-[#222222]">{errors.phone.message}</p>
                   )}
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="organization"
-                    className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-obsidian"
-                  >
+                  <label htmlFor="organization" className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#222222]">
                     Company / Organization
                   </label>
                   <input
@@ -360,56 +384,40 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     type="text"
                     placeholder="Startup, business, or college"
                     {...register('organization')}
-                    className="mt-2 w-full rounded-xl border border-obsidian/20 bg-stone-brand/60 px-4 py-3 text-sm text-obsidian placeholder:text-obsidian-muted/65 transition-colors focus:border-obsidian focus:bg-white/70"
+                    className="mt-2 w-full rounded-xl border border-[#222222]/20 bg-[#ECEBE8] px-4 py-3 text-sm text-[#222222] placeholder:text-[#575652]/70 transition-colors focus:border-[#222222] focus:bg-white focus:outline-none"
                   />
-                  {errors.organization && (
-                    <p className="mt-1.5 text-xs font-medium text-obsidian">
-                      {errors.organization.message}
-                    </p>
-                  )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="service"
-                    className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-obsidian"
-                  >
+                  <label htmlFor="service" className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#222222]">
                     Service Required *
                   </label>
                   <select
                     id="service"
                     {...register('service')}
-                    className="mt-2 w-full rounded-xl border border-obsidian/20 bg-stone-brand/60 px-4 py-3 text-sm text-obsidian transition-colors focus:border-obsidian focus:bg-white/70"
+                    className="mt-2 w-full rounded-xl border border-[#222222]/20 bg-[#ECEBE8] px-4 py-3 text-sm text-[#222222] transition-colors focus:border-[#222222] focus:bg-white focus:outline-none"
                   >
                     {CONTACT_SERVICE_OPTIONS.map((service) => (
-                      <option key={service} value={service}>
+                      <option key={service} value={service} className="bg-[#ECEBE8] text-[#222222]">
                         {service}
                       </option>
                     ))}
                   </select>
-                  {errors.service && (
-                    <p className="mt-1.5 text-xs font-medium text-obsidian">
-                      {errors.service.message}
-                    </p>
-                  )}
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="budget"
-                    className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-obsidian"
-                  >
+                  <label htmlFor="budget" className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#222222]">
                     Project Budget (Optional)
                   </label>
                   <select
                     id="budget"
                     {...register('budget')}
-                    className="mt-2 w-full rounded-xl border border-obsidian/20 bg-stone-brand/60 px-4 py-3 text-sm text-obsidian transition-colors focus:border-obsidian focus:bg-white/70"
+                    className="mt-2 w-full rounded-xl border border-[#222222]/20 bg-[#ECEBE8] px-4 py-3 text-sm text-[#222222] transition-colors focus:border-[#222222] focus:bg-white focus:outline-none"
                   >
                     {BUDGET_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
+                      <option key={opt} value={opt} className="bg-[#ECEBE8] text-[#222222]">
                         {opt}
                       </option>
                     ))}
@@ -418,10 +426,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               </div>
 
               <div>
-                <label
-                  htmlFor="description"
-                  className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-obsidian"
-                >
+                <label htmlFor="description" className="block font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#222222]">
                   Project Description *
                 </label>
                 <textarea
@@ -429,37 +434,34 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   rows={5}
                   placeholder="Tell us about your idea, goals, timeline, or academic year requirements..."
                   {...register('description')}
-                  className={`mt-2 w-full resize-y rounded-xl border bg-stone-brand/60 px-4 py-3 text-sm text-obsidian placeholder:text-obsidian-muted/65 transition-colors focus:bg-white/70 ${
-                    errors.description ? 'border-obsidian ring-1 ring-obsidian' : 'border-obsidian/20 focus:border-obsidian'
+                  className={`mt-2 w-full resize-y rounded-xl border bg-[#ECEBE8] px-4 py-3 text-sm text-[#222222] placeholder:text-[#575652]/70 transition-colors focus:border-[#222222] focus:bg-white focus:outline-none ${
+                    errors.description ? 'border-[#222222] ring-1 ring-[#222222]' : 'border-[#222222]/20'
                   }`}
                 />
                 {errors.description && (
-                  <p className="mt-1.5 text-xs font-medium text-obsidian">
-                    {errors.description.message}
-                  </p>
+                  <p className="mt-1.5 text-xs font-medium text-[#222222]">{errors.description.message}</p>
                 )}
               </div>
 
-              {/* Submission Status Banner */}
               {feedback && (
                 <div
                   role="status"
                   aria-live="polite"
                   className={`flex items-start gap-3 rounded-2xl border p-4 text-sm ${
                     feedback.type === 'success'
-                      ? 'border-obsidian bg-obsidian text-stone-brand'
-                      : 'border-obsidian bg-stone-deep text-obsidian'
+                      ? 'border-[#222222] bg-[#222222] text-[#DBDAD7]'
+                      : 'border-[#222222] bg-[#C4C3BF] text-[#222222]'
                   }`}
                 >
                   {feedback.type === 'success' ? (
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-stone-brand" />
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#DBDAD7]" />
                   ) : (
-                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-obsidian" />
+                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#222222]" />
                   )}
                   <div>
                     <p className="font-medium">{feedback.message}</p>
                     {feedback.referenceId && (
-                      <p className="mt-1 text-xs opacity-75">
+                      <p className="mt-1 text-xs opacity-80">
                         Reference ID: {feedback.referenceId}
                       </p>
                     )}
@@ -471,7 +473,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-obsidian px-8 py-4 font-display text-xs font-semibold uppercase tracking-[0.2em] text-stone-brand transition-all hover:bg-obsidian-elevated disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#222222] px-8 py-4 font-display text-xs font-semibold uppercase tracking-[0.2em] text-[#DBDAD7] transition-colors hover:bg-[#31312F] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   {isSubmitting ? (
                     <>
@@ -487,7 +489,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 </button>
               </div>
             </form>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

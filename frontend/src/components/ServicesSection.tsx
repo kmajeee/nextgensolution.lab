@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -17,6 +19,7 @@ import {
   type ServiceIconKey,
   type ServiceItem,
 } from '../data/services';
+import { TiltGlareCard } from './TiltGlareCard';
 
 interface ServicesSectionProps {
   onSelectServiceForContact: (serviceName: string) => void;
@@ -31,190 +34,223 @@ const iconMap: Record<ServiceIconKey, React.ElementType> = {
   graduationCap: GraduationCap,
 };
 
+gsap.registerPlugin(ScrollTrigger);
+
 export const ServicesSection: React.FC<ServicesSectionProps> = ({
   onSelectServiceForContact,
 }) => {
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !sectionRef.current) return;
+
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      // Scrubbed header reveal (full crisp contrast)
+      gsap.fromTo(
+        '.services-header',
+        { y: 30 },
+        {
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.services-header',
+            start: 'top 94%',
+            end: 'top 60%',
+            scrub: 0.45,
+          },
+        }
+      );
+
+      // Service cards: scrubbed spatial entrance (full contrast, no images)
+      const cards = gsap.utils.toArray<HTMLElement>('.service-pin-card');
+      cards.forEach((card, idx) => {
+        const colOffset = idx % 3 === 1 ? 42 : idx % 3 === 2 ? 28 : 20;
+
+        gsap.fromTo(
+          card,
+          { y: colOffset, scale: 0.96 },
+          {
+            y: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 95%',
+              end: 'top 62%',
+              scrub: 0.45,
+            },
+          }
+        );
+      });
+
+      // Desktop differential column parallax across the 3x2 editorial grid
+      mm.add('(min-width: 1024px)', () => {
+        cards.forEach((card, idx) => {
+          const drift = idx % 3 === 1 ? -32 : idx % 3 === 2 ? 20 : -12;
+          gsap.to(card, {
+            y: drift,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.services-masonry',
+              start: 'top 65%',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          });
+        });
+      });
+
+      // Academic Technology Track band: scrubbed elevation + tile stagger (full contrast)
+      gsap.fromTo(
+        '.academic-band',
+        { y: 36, scale: 0.97 },
+        {
+          y: 0,
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.academic-band',
+            start: 'top 94%',
+            end: 'top 60%',
+            scrub: 0.45,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.academic-tile',
+        { y: 18 },
+        {
+          y: 0,
+          stagger: 0.05,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.academic-band',
+            start: 'top 90%',
+            end: 'top 56%',
+            scrub: 0.45,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       aria-labelledby="services-heading"
-      className="relative bg-stone-brand px-6 py-24 text-obsidian sm:px-10 md:px-14 lg:px-16 lg:py-32"
+      className="relative overflow-hidden bg-[#DBDAD7] px-4 py-14 text-[#222222] sm:px-10 sm:py-24 md:px-14 lg:px-16 lg:py-32"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="relative z-10 mx-auto max-w-7xl">
         {/* Header */}
-        <div className="grid grid-cols-1 items-end gap-8 border-b border-obsidian/15 pb-12 lg:grid-cols-12">
+        <div className="services-header grid grid-cols-1 items-end gap-5 border-b border-[#222222]/15 pb-8 sm:gap-8 sm:pb-12 lg:grid-cols-12 will-change-transform">
           <div className="lg:col-span-7">
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.16 }}
-              transition={{ duration: 0.5 }}
-              className="font-display text-xs font-semibold uppercase tracking-[0.26em] text-obsidian-muted"
-            >
-              01 — Capabilities
-            </motion.p>
-            <motion.h2
+            <p className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-[#575652] sm:text-xs sm:tracking-[0.24em]">
+              Explore What We Create
+            </p>
+            <h2
               id="services-heading"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.16 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-3 font-display text-[clamp(2.2rem,5vw,4.25rem)] font-bold uppercase leading-[0.98] tracking-editorial text-obsidian"
+              className="mt-3 font-display text-[clamp(1.95rem,5vw,4.3rem)] font-bold uppercase leading-[0.98] tracking-[-0.035em] text-[#222222] sm:leading-[0.96] sm:tracking-editorial"
             >
-              What We Create.
-            </motion.h2>
+              Discovery Gallery.
+            </h2>
           </div>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="max-w-md text-base leading-relaxed text-obsidian-muted lg:col-span-5 lg:justify-self-end"
-          >
-            Technology and creativity working together to solve real-world challenges — from
-            production business platforms to student innovation across every academic year.
-          </motion.p>
+          <p className="max-w-md text-base leading-relaxed text-[#575652] lg:col-span-5 lg:justify-self-end">
+            Six distinct disciplines curated like visual pins — blending engineering, AI, growth,
+            creative direction and academic innovation.
+          </p>
         </div>
 
-        {/* Six Premium Editorial Service Cards */}
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {SERVICES_DATA.map((service, idx) => {
+        {/* Clean Architectural 2-Col Mobile / 3x2 Desktop Grid (Picture-Free) */}
+        <div className="services-masonry mt-8 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+          {SERVICES_DATA.map((service) => {
             const Icon = iconMap[service.icon];
-            const isEdTech = service.id === 'education-technology';
             return (
-              <motion.article
+              <article
                 key={service.id}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.12 }}
-                transition={{
-                  delay: (idx % 3) * 0.08,
-                  duration: 0.6,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
                 onClick={() => setSelectedService(service)}
                 data-cursor="hover"
-                className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-7 transition-all duration-500 hover:-translate-y-1.5 sm:p-8 ${
-                  isEdTech
-                    ? 'border-obsidian bg-obsidian text-stone-brand shadow-darkGlow hover:bg-obsidian-deep'
-                    : 'border-obsidian/15 bg-stone-soft text-obsidian hover:border-obsidian hover:bg-obsidian hover:text-stone-brand hover:shadow-editorial'
-                }`}
+                className="service-pin-card h-full will-change-transform"
               >
-                <div>
-                  {/* Top Row: Number & Icon */}
-                  <div className="flex items-start justify-between">
-                    <span
-                      className={`font-display text-xs font-semibold tracking-[0.22em] transition-colors duration-300 ${
-                        isEdTech
-                          ? 'text-stone-muted'
-                          : 'text-obsidian-muted group-hover:text-stone-muted'
-                      }`}
-                    >
-                      {service.number}
-                    </span>
-                    <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-xl border transition-all duration-500 group-hover:rotate-6 group-hover:scale-105 ${
-                        isEdTech
-                          ? 'border-stone-brand/25 bg-stone-brand/10 text-stone-brand'
-                          : 'border-obsidian/15 bg-stone-brand text-obsidian group-hover:border-stone-brand/25 group-hover:bg-stone-brand/10 group-hover:text-stone-brand'
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" strokeWidth={1.7} />
+                <TiltGlareCard className="pin-card group flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:p-7">
+                  {/* Top Index + Category + Icon */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-col gap-2">
+                      <span className="font-display text-2xl font-bold leading-none tracking-[-0.04em] text-[#DBDAD7]/35 transition-colors duration-300 group-hover:text-[#DBDAD7] sm:text-4xl">
+                        {service.number}
+                      </span>
+                      <span className="hidden w-fit items-center gap-1.5 rounded-full border border-white/15 bg-[#1B1B1B] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DBDAD7]/90 sm:inline-flex">
+                        <span className="h-1 w-1 rounded-full bg-[#DBDAD7]" />
+                        {service.categoryTag}
+                      </span>
                     </div>
+
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#1B1B1B] text-[#DBDAD7] transition-all duration-300 group-hover:border-[#DBDAD7] group-hover:bg-[#DBDAD7] group-hover:text-[#222222] sm:h-12 sm:w-12 sm:rounded-2xl">
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.7} />
+                    </span>
                   </div>
 
-                  {/* Title & Summary */}
-                  <h3 className="mt-7 font-display text-xl font-bold uppercase leading-tight tracking-tight sm:text-2xl">
-                    {service.title}
-                  </h3>
-                  <p
-                    className={`mt-3 text-sm leading-relaxed transition-colors duration-300 ${
-                      isEdTech
-                        ? 'text-stone-brand/75'
-                        : 'text-obsidian-muted group-hover:text-stone-brand/75'
-                    }`}
-                  >
-                    {service.summary}
-                  </p>
+                  {/* Editorial Card Content */}
+                  <div className="mt-5 flex flex-1 flex-col justify-between sm:mt-10">
+                    <div>
+                      <h3 className="font-display text-sm font-bold uppercase leading-tight tracking-tight text-white transition-colors group-hover:text-[#DBDAD7] sm:text-xl md:text-2xl">
+                        <span className="sm:hidden">{service.shortTitle}</span>
+                        <span className="hidden sm:inline">{service.title}</span>
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-xs leading-snug text-[#A3A29E] sm:mt-3 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
+                        {service.summary}
+                      </p>
 
-                  {/* Preview Deliverables */}
-                  <ul className="mt-6 space-y-2">
-                    {service.deliverables.slice(0, 5).map((item) => (
-                      <li
-                        key={item}
-                        className={`flex items-center gap-2.5 text-xs transition-colors duration-300 ${
-                          isEdTech
-                            ? 'text-stone-brand/85'
-                            : 'text-obsidian/80 group-hover:text-stone-brand/85'
-                        }`}
-                      >
-                        <span
-                          className={`h-1 w-1 rounded-full ${
-                            isEdTech
-                              ? 'bg-stone-brand'
-                              : 'bg-obsidian group-hover:bg-stone-brand'
-                          }`}
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                    {service.deliverables.length > 5 && (
-                      <li
-                        className={`pt-1 text-[11px] font-medium ${
-                          isEdTech
-                            ? 'text-stone-muted'
-                            : 'text-obsidian-muted group-hover:text-stone-muted'
-                        }`}
-                      >
-                        + {service.deliverables.length - 5} more capabilities
-                        {isEdTech ? ' + Academic Projects (All Years)' : ''}
-                      </li>
-                    )}
-                  </ul>
-                </div>
+                      {/* Micro deliverable chips (desktop/tablet) */}
+                      <div className="mt-5 hidden flex-wrap gap-1.5 sm:flex">
+                        {service.deliverables.slice(0, 4).map((item) => (
+                          <span
+                            key={item}
+                            className="rounded-full border border-white/10 bg-[#1B1B1B] px-2.5 py-1 text-[11px] text-[#D4D4D8]"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
 
-                {/* Footer CTA */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedService(service);
-                  }}
-                  className={`mt-8 flex w-full items-center justify-between border-t pt-5 font-display text-xs font-semibold uppercase tracking-[0.18em] transition-colors duration-300 ${
-                    isEdTech
-                      ? 'border-stone-brand/15 text-stone-brand'
-                      : 'border-obsidian/15 text-obsidian group-hover:border-stone-brand/15 group-hover:text-stone-brand'
-                  }`}
-                >
-                  <span>Explore Service</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-                </button>
-              </motion.article>
+                    <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 sm:mt-8 sm:pt-4">
+                      <span className="font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-white sm:text-xs sm:tracking-[0.2em]">
+                        Explore
+                      </span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/15 text-white transition-all duration-300 group-hover:rotate-12 group-hover:border-transparent group-hover:bg-[#DBDAD7] group-hover:text-[#222222] sm:h-8 sm:w-8">
+                        <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      </span>
+                    </div>
+                  </div>
+                </TiltGlareCard>
+              </article>
             );
           })}
         </div>
 
-        {/* Dedicated Academic Project Development Spotlight Band */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.14 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-10 overflow-hidden rounded-2xl border border-obsidian bg-obsidian text-stone-brand shadow-darkGlow"
-        >
+        {/* Academic Project Development Spotlight Band (8 even items, 4x2) */}
+        <div className="academic-band mt-8 overflow-hidden rounded-2xl border border-[#222222] bg-[#222222] text-[#DBDAD7] shadow-[0_24px_60px_-20px_rgba(34,34,34,0.4)] will-change-transform sm:mt-14 sm:rounded-3xl">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="flex flex-col justify-between p-8 sm:p-10 lg:col-span-5 lg:border-r lg:border-stone-brand/15">
+            <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-5 lg:border-r lg:border-white/10">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-stone-brand/25 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-brand">
-                  <GraduationCap className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#DBDAD7]/40 bg-[#DBDAD7]/15 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#DBDAD7]">
+                  <GraduationCap className="h-3.5 w-3.5 text-[#DBDAD7]" />
                   Academic Technology Track
                 </span>
-                <h3 className="mt-5 font-display text-2xl font-bold uppercase leading-tight tracking-tight sm:text-3xl">
+                <h3 className="mt-5 font-display text-2xl font-bold uppercase leading-tight tracking-tight text-white sm:text-3xl">
                   College Software Projects Across All Years.
                 </h3>
-                <p className="mt-4 text-sm leading-relaxed text-stone-brand/75">
+                <p className="mt-4 text-sm leading-relaxed text-[#A3A29E]">
                   Structured software engineering, AI and documentation support crafted as an
                   academic technology and project development service for students from first year
                   through final-year major capstone builds.
@@ -223,30 +259,30 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectServiceForContact('Academic Project Development')}
-                className="group mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-stone-brand px-6 py-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-obsidian transition-colors hover:bg-stone-soft"
+                className="group mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-[#DBDAD7] px-6 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#222222] hover:bg-[#F2F1EE] transition-opacity hover:opacity-90"
               >
                 <span>Discuss an Academic Project</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-px bg-stone-brand/15 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-px bg-white/10 lg:col-span-7 lg:grid-cols-4">
               {ACADEMIC_HIGHLIGHTS.map((item, idx) => (
                 <div
                   key={item}
-                  className="flex flex-col justify-between bg-obsidian p-6 transition-colors duration-300 hover:bg-obsidian-elevated"
+                  className="academic-tile flex flex-col justify-between bg-[#1B1B1B] p-4 transition-colors duration-300 hover:bg-[#292928] sm:p-6"
                 >
-                  <span className="font-display text-[11px] font-semibold tracking-[0.2em] text-stone-muted">
+                  <span className="font-display text-[10px] font-semibold tracking-[0.22em] text-[#DBDAD7] sm:text-[11px]">
                     0{idx + 1}
                   </span>
-                  <p className="mt-4 text-sm font-medium capitalize leading-snug text-stone-brand">
+                  <p className="mt-2.5 text-xs font-medium capitalize leading-snug text-white sm:mt-5 sm:text-sm">
                     {item}
                   </p>
                 </div>
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Service Detail Modal */}
@@ -258,121 +294,130 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedService(null)}
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-obsidian-deep/80 p-4 backdrop-blur-md sm:p-6"
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-[#222222]/85 p-4 backdrop-blur-xl sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-labelledby="service-modal-title"
           >
             <motion.div
               key={selectedService.id}
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, scale: 0.94, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
               data-lenis-prevent
-              className="relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-obsidian/15 bg-stone-brand p-6 text-obsidian shadow-darkGlow sm:p-10"
+              className="relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#1B1B1B] text-white shadow-cardLift"
             >
               <button
                 type="button"
                 onClick={() => setSelectedService(null)}
                 aria-label="Close service details"
-                className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-obsidian/20 text-obsidian transition-colors hover:bg-obsidian hover:text-stone-brand"
+                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#222222]/75 text-white backdrop-blur-md transition-colors hover:border-[#DBDAD7] hover:text-[#DBDAD7]"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <p className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-obsidian-muted">
-                Service {selectedService.number}
-              </p>
-              <h3
-                id="service-modal-title"
-                className="mt-2 pr-12 font-display text-2xl font-bold uppercase leading-tight tracking-tight sm:text-4xl"
-              >
-                {selectedService.title}
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-obsidian-muted sm:text-base">
-                {selectedService.detailedIntro}
-              </p>
-
-              {/* Deliverables */}
-              <div className="mt-8 border-t border-obsidian/15 pt-6">
-                <h4 className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-obsidian">
-                  What&apos;s Included
-                </h4>
-                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {selectedService.deliverables.map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-center gap-2.5 rounded-xl border border-obsidian/10 bg-stone-soft px-3.5 py-2.5 text-sm text-obsidian"
-                    >
-                      <Check className="h-4 w-4 shrink-0 text-obsidian" />
-                      <span>{item}</span>
+              <div className="relative border-b border-white/10 bg-[#222222] px-6 pb-7 pt-10 sm:px-9 sm:pt-12">
+                {(() => {
+                  const ModalIcon = iconMap[selectedService.icon];
+                  return (
+                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#DBDAD7]/30 bg-[#1B1B1B] text-[#DBDAD7]">
+                      <ModalIcon className="h-5 w-5" strokeWidth={1.7} />
                     </div>
-                  ))}
-                </div>
+                  );
+                })()}
+                <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-[#DBDAD7]">
+                  Service {selectedService.number} · {selectedService.categoryTag}
+                </p>
+                <h3
+                  id="service-modal-title"
+                  className="mt-2 pr-12 font-display text-2xl font-bold uppercase leading-tight tracking-tight text-white sm:text-4xl"
+                >
+                  {selectedService.title}
+                </h3>
               </div>
 
-              {/* Academic Tracks when Education Tech is open */}
-              {selectedService.academicTracks && (
-                <div className="mt-8 rounded-2xl bg-obsidian p-6 text-stone-brand">
-                  <h4 className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-stone-muted">
-                    Academic Project Development (All Years)
+              <div className="p-6 sm:p-9">
+                <p className="text-sm leading-relaxed text-[#A3A29E] sm:text-base">
+                  {selectedService.detailedIntro}
+                </p>
+
+                <div className="mt-8 border-t border-white/10 pt-6">
+                  <h4 className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-[#DBDAD7]">
+                    What&apos;s Included
                   </h4>
-                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {selectedService.academicTracks.map((track) => (
+                  <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {selectedService.deliverables.map((item) => (
                       <div
-                        key={track.label}
-                        className="rounded-xl border border-stone-brand/15 bg-obsidian-elevated/60 p-3.5"
+                        key={item}
+                        className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#292928] px-3.5 py-2.5 text-sm text-white/90"
                       >
-                        <p className="font-display text-sm font-semibold text-stone-brand">
-                          {track.label}
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-stone-brand/70">
-                          {track.detail}
-                        </p>
+                        <Check className="h-4 w-4 shrink-0 text-[#DBDAD7]" />
+                        <span>{item}</span>
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
 
-              {/* Ideal For */}
-              <div className="mt-7 flex flex-wrap items-center gap-2">
-                <span className="mr-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian-muted">
-                  Ideal For:
-                </span>
-                {selectedService.idealFor.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-obsidian/20 px-3 py-1 text-xs font-medium text-obsidian"
-                  >
-                    {tag}
+                {selectedService.academicTracks && (
+                  <div className="mt-8 rounded-2xl border border-[#DBDAD7]/30 bg-[#292928] p-6">
+                    <h4 className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-[#DBDAD7]">
+                      Academic Project Development (All Years)
+                    </h4>
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {selectedService.academicTracks.map((track) => (
+                        <div
+                          key={track.label}
+                          className="rounded-xl border border-white/10 bg-[#1B1B1B] p-3.5"
+                        >
+                          <p className="font-display text-sm font-semibold text-white">
+                            {track.label}
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-[#A3A29E]">
+                            {track.detail}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-7 flex flex-wrap items-center gap-2">
+                  <span className="mr-2 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A3A29E]">
+                    Ideal For:
                   </span>
-                ))}
-              </div>
+                  {selectedService.idealFor.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/85"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
 
-              {/* Actions */}
-              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-obsidian/15 pt-6">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = selectedService.inquiryService;
-                    setSelectedService(null);
-                    onSelectServiceForContact(target);
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full bg-obsidian px-6 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.18em] text-stone-brand transition-colors hover:bg-obsidian-elevated"
-                >
-                  <span>Enquire About This Service</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedService(null)}
-                  className="rounded-full border border-obsidian/25 px-6 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.18em] text-obsidian transition-colors hover:bg-obsidian/10"
-                >
-                  Close
-                </button>
+                <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-white/10 pt-6">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = selectedService.inquiryService;
+                      setSelectedService(null);
+                      onSelectServiceForContact(target);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#DBDAD7] px-6 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#222222] hover:bg-[#F2F1EE] transition-opacity hover:opacity-90"
+                  >
+                    <span>Enquire About This Service</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedService(null)}
+                    className="rounded-full border border-white/20 px-6 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-white/10"
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>
