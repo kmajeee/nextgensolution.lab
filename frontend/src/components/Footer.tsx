@@ -14,9 +14,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
   return (
     <footer className="border-t border-white/10 bg-[#222222] px-5 pb-8 pt-12 text-white sm:px-10 sm:pb-10 sm:pt-20 md:px-14 lg:px-16">
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 gap-8 border-b border-white/10 pb-10 sm:gap-12 sm:pb-14 lg:grid-cols-12">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-b border-white/10 pb-10 sm:gap-12 sm:pb-14 lg:grid-cols-12">
           {/* Brand Column */}
-          <div className="lg:col-span-5">
+          <div className="col-span-2 lg:col-span-5">
             <button
               type="button"
               onClick={() => onNavigate('home')}
@@ -39,11 +39,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
           </div>
 
           {/* Navigation Column */}
-          <div className="lg:col-span-3">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.26em] text-[#DBDAD7]">
+          <div className="col-span-1 lg:col-span-3">
+            <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#DBDAD7] sm:text-xs sm:tracking-[0.26em]">
               Navigation
             </p>
-            <ul className="mt-5 space-y-3 text-sm">
+            <ul className="mt-4 space-y-2.5 text-[13px] sm:mt-5 sm:space-y-3 sm:text-sm">
               {SITE_CONFIG.navItems.map((item) => (
                 <li key={item.id}>
                   <button
@@ -77,20 +77,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
           </div>
 
           {/* Instagram QR Social Column */}
-          <div className="lg:col-span-4">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.26em] text-[#DBDAD7]">
+          <div className="col-span-1 lg:col-span-4">
+            <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#DBDAD7] sm:text-xs sm:tracking-[0.26em]">
               Social Channels
             </p>
-            <div className="mt-4 flex flex-col gap-3 max-w-[190px] sm:mt-5 sm:max-w-[240px]">
+            <div className="mt-4 flex w-full max-w-[165px] flex-col gap-3 sm:mt-5 sm:max-w-[240px]">
               {SITE_CONFIG.socials.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="pin-card group flex flex-col overflow-hidden rounded-2xl p-3.5"
+                  className="pin-card group flex flex-col overflow-hidden rounded-2xl p-2.5 sm:p-3.5"
                 >
-                  <div className="overflow-hidden rounded-xl bg-white p-2.5">
+                  <div className="overflow-hidden rounded-xl bg-white p-1.5 sm:p-2.5">
                     <img
                       src={social.qrImage}
                       alt={`${social.label} QR code for ${social.handle}`}
@@ -98,14 +98,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
                       className="mx-auto h-auto w-full max-w-[168px] object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="mt-3 flex items-center justify-between px-1">
-                    <div>
-                      <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-white">
+                  <div className="mt-2.5 flex items-center justify-between gap-1 px-0.5 sm:mt-3 sm:px-1">
+                    <div className="min-w-0">
+                      <p className="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-white sm:text-xs sm:tracking-[0.16em]">
                         {social.label}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#A3A29E]">{social.handle}</p>
+                      <p className="mt-0.5 truncate text-[9.5px] text-[#A3A29E] sm:text-[11px]">
+                        {social.handle}
+                      </p>
                     </div>
-                    <ArrowUpRight className="h-4 w-4 text-[#DBDAD7] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#DBDAD7] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:h-4 sm:w-4" />
                   </div>
                 </a>
               ))}
@@ -114,10 +116,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
         </div>
 
         {/* Bottom Copyright & Admin Row */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-[#A3A29E]">{SITE_CONFIG.copyright}</p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
             <button
               type="button"
               onClick={onOpenAdmin}

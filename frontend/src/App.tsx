@@ -19,6 +19,7 @@ import { FinalCTA } from './components/FinalCTA';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { AdminPanelModal } from './components/AdminPanelModal';
+import { CinematicScroll3D } from './components/CinematicScroll3D';
 import { SITE_CONFIG } from './config/site';
 import { PROJECTS_DATA, type ProjectItem } from './data/projects';
 
@@ -176,23 +177,32 @@ export const App: React.FC = () => {
         <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
 
         <main id="main-content">
-          <Hero onNavigate={handleNavigate} ready={preloaderDone} />
+          <div data-cinema="home" className="cinema-stage">
+            <Hero onNavigate={handleNavigate} ready={preloaderDone} />
+          </div>
           <CapabilitiesMarquee />
           <ServicesSection onSelectServiceForContact={handleSelectServiceForContact} />
-          <InnovationLabSection />
+          <div data-cinema="lab" className="cinema-stage">
+            <InnovationLabSection />
+          </div>
           <AboutSection />
-          <WhyChooseSection />
+          <div data-cinema="why" className="cinema-stage">
+            <WhyChooseSection />
+          </div>
           <ProjectsSection
             onEnquireSimilar={handleEnquireSimilar}
             projects={projects}
           />
           <ProcessSection />
-          <FinalCTA onNavigate={handleNavigate} />
+          <div data-cinema="cta" className="cinema-stage">
+            <FinalCTA onNavigate={handleNavigate} />
+          </div>
           <ContactSection
             preselectedService={preselectedService}
             preselectedNote={preselectedNote}
           />
         </main>
+        <CinematicScroll3D />
 
         <Footer onNavigate={handleNavigate} onOpenAdmin={() => setAdminOpen(true)} />
         <AdminPanelModal

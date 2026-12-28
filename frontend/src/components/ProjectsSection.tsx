@@ -81,36 +81,63 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     return () => ctx.revert();
   }, []);
 
-  // Re-bind scrubbed clip-path depth on project images whenever filter changes (zero conflict with Framer Motion layout wrapper)
+  // Re-bind responsive image scroll choreography whenever filter changes
+  // (No clipPath gaps or heavy over-zoom that crops objects on mobile!)
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !sectionRef.current) return;
 
+    const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
-      // Continuous Awwwards-style image window parallax + clip wipe on project cards
-      const imgs = gsap.utils.toArray<HTMLElement>('.project-pin-img');
-      imgs.forEach((img) => {
-        gsap.fromTo(
-          img,
-          { clipPath: 'inset(10% 0% 0% 0%)', scale: 1.16, yPercent: -7 },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            scale: 1.1,
-            yPercent: 7,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: img,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.4,
-            },
-          }
-        );
+      // Desktop: gentle edge-to-edge window parallax (always fills frame cleanly)
+      mm.add('(min-width: 768px)', () => {
+        const imgs = gsap.utils.toArray<HTMLElement>('.project-pin-img');
+        imgs.forEach((img) => {
+          gsap.fromTo(
+            img,
+            { scale: 1.08, yPercent: -3 },
+            {
+              scale: 1.08,
+              yPercent: 3,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: img,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.4,
+              },
+            }
+          );
+        });
+      });
+
+      // Mobile: keep image 100% uncropped edge-to-edge, subtle card rise only
+      mm.add('(max-width: 767px)', () => {
+        const frames = gsap.utils.toArray<HTMLElement>('.project-card-frame');
+        frames.forEach((frame) => {
+          gsap.fromTo(
+            frame,
+            { y: 18 },
+            {
+              y: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: frame,
+                start: 'top 96%',
+                end: 'top 68%',
+                scrub: 0.4,
+              },
+            }
+          );
+        });
       });
     }, sectionRef);
 
     ScrollTrigger.refresh();
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
   }, [filteredProjects]);
 
   return (
@@ -203,9 +230,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     data-cursor="hover"
                     className="break-inside-avoid"
                   >
+                    <div className="project-card-frame will-change-transform">
                     <TiltGlareCard className="pin-card group cursor-pointer overflow-hidden rounded-2xl sm:rounded-3xl">
                       {/* Variable-Height Visual Preview */}
-                    <div className={`relative aspect-[4/3] w-full overflow-hidden bg-[#1B1B1B] ${aspect}`}>
+                    <div className={`relative aspect-square w-full overflow-hidden bg-[#1B1B1B] sm:aspect-[4/3] ${aspect}`}>
                       <img
                         src={project.image || '/assets/project-pulsebi.jpg'}
                         alt={project.imageAlt || project.title}
@@ -217,7 +245,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             img.src = '/assets/project-pulsebi.jpg';
                           }
                         }}
-                        className="project-pin-img h-full w-full object-cover transition-transform duration-700 ease-out will-change-transform group-hover:scale-105"
+                        className="project-pin-img h-full w-full object-cover object-center transition-transform duration-700 ease-out will-change-transform group-hover:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161616] via-[#161616]/25 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-100" />
 
@@ -235,7 +263,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-5">
                         <div className="flex items-end justify-between gap-2">
                           <div className="min-w-0">
-                            <h3 className="truncate font-display text-sm font-bold uppercase leading-tight tracking-tight text-white sm:text-2xl">
+                            <h3 className="line-clamp-2 font-display text-[13px] font-bold uppercase leading-tight tracking-tight text-white sm:truncate sm:text-2xl">
                               {project.title}
                             </h3>
                             <p className="mt-0.5 line-clamp-1 text-[10px] font-medium text-[#D4D4D8] sm:mt-1.5 sm:text-xs">
@@ -266,6 +294,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       </div>
                     </div>
                     </TiltGlareCard>
+                    </div>
                   </motion.article>
                 );
               })}

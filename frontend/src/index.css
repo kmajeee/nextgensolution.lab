@@ -322,3 +322,10 @@ html.lenis body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* 3D cinematic page-to-page perspective stage */
+.cinema-stage {
+  position: relative;
+  perspective: 1500px;
+  overflow-x: clip;
+}
